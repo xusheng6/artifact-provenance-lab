@@ -32,7 +32,7 @@ jobs:
       - name: Inspect binary
         run: ./dist/provenance-demo
       - name: Attest binary digest
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest@v4
         with:
           subject-path: dist/provenance-demo
       - uses: actions/upload-artifact@v4
