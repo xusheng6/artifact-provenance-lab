@@ -16,8 +16,8 @@ jobs:
   build:
     uses: ./.github/workflows/build-reusable.yml
     with:
-      build_ref: ${{ inputs.build_ref || github.ref }}
-      input_label: ${{ inputs.build_ref && 'override' || 'event-ref' }}
+      build_ref: ${{ github.event_name == 'release' && 'v1.0.0' || inputs.build_ref || github.ref }}
+      input_label: ${{ github.event_name == 'release' && 'lab-release-override' || inputs.build_ref && 'override' || 'event-ref' }}
   publish:
     if: github.event_name == 'release'
     needs: build
