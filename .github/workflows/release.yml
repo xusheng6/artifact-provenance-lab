@@ -31,4 +31,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/provenance-demo
+        run: gh release upload "$TAG" dist/provenance-demo -R "$GITHUB_REPOSITORY"
