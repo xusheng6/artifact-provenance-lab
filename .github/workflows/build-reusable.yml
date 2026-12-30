@@ -1,0 +1,41 @@
+name: Reusable attested build
+on:
+  workflow_call:
+    inputs:
+      build_ref:
+        required: true
+        type: string
+      input_label:
+        required: true
+        type: string
+    outputs:
+      source_sha:
+        value: ${{ jobs.build.outputs.source_sha }}
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.build_ref }}
+          persist-credentials: false
+      - id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Compile checked-out source
+        run: make SOURCE_SHA="${{ steps.source.outputs.sha }}" INPUT_LABEL="${{ inputs.input_label }}"
+      - name: Inspect binary
+        run: ./dist/provenance-demo
+      - name: Attest binary digest
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: dist/provenance-demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provenance-demo
+          path: dist/provenance-demo

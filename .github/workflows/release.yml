@@ -1,0 +1,34 @@
+name: Release attested binary
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      build_ref:
+        description: "Lab override: source ref to compile (leave empty for event ref)"
+        required: false
+        type: string
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    uses: ./.github/workflows/build-reusable.yml
+    with:
+      build_ref: ${{ inputs.build_ref || github.ref }}
+      input_label: ${{ inputs.build_ref && 'override' || 'event-ref' }}
+  publish:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: provenance-demo
+          path: dist
+      - name: Upload exact attested file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/provenance-demo --clobber
