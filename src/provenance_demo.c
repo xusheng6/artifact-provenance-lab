@@ -8,7 +8,7 @@
 #endif
 
 int main(void) {
-    puts("provenance-demo 1.0");
+    puts("provenance-demo 1.1");
     printf("compiled_source_sha=%s\n", BUILD_SOURCE_SHA);
     printf("build_input_label=%s\n", BUILD_INPUT_LABEL);
     return 0;
